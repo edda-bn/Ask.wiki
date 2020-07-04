@@ -107,6 +107,54 @@ $user = quickSet($user, $body)
 ```
 
 ## Deep()
+Dep() is used for selecting a dictionary from a list of dictionaries by value in the said dictionary. This can be useful when you need to pick out ex. a product by an id from a list of products represented by dictionaries.
+
+### Example (Python)
+```python
+products = [
+  {
+    'id': 1,
+    'title': 'Product 1'
+  },
+  {
+    'id': 2,
+    'title': 'Product 2'
+  },
+  {
+    'id': 3,
+    'title': 'Product 3'
+  }
+]
+
+# Let's say that we need to get the product with the id of 2.
+selection = {}
+
+for product in products:
+  if product['id'] == 2:
+    selection = product
+    break
+```
+
+### Example (Ask)
+```python
+$products = [
+  {
+    id: 1,
+    title: 'Product 1'
+  },
+  {
+    id: 2,
+    title: 'Product 2'
+  },
+  {
+    id: 3,
+    title: 'Product 3'
+  }
+]
+
+# Let's say that we need to get the product with the id of 2.
+$selection = deep($products, {id: 2})
+```
 
 
 

@@ -37,4 +37,77 @@ You can return a response from a route with the `respond()` method, which also c
   status(404)
 ```
 
+# Classes
+The constructor method for a class can use the name `_init` instead of the Python built-in `__init__`. Using `_init` fits in better with the other built-in names in Ask like ex. `$_body` and `$_db`.
+
+# Dictionaries
+In Ask dictionaries can be created with a JavaScript-like syntax (you don't have to put quotes around keys):
+
+Ask
+```javascript
+$product = {
+  id: 1,
+  name: 'Product 1',
+  price: 40.5
+}
+```
+
+Python
+```javascript
+product = {
+  'id': 1,
+  'name': 'Product 1',
+  'price': 40.5
+}
+```
+
+# Useful Built-In Methods
+Ask has a few built-in methods that make ex. updating dictionaries on a put request easier.
+
+## quickSet()
+The quickSet() method can update all values with corresponding keys in a dictionary from ex. the body of a request.
+
+### Example (Python):
+In Python you would have to do this:
+
+```python
+user = {
+  'name': 'Name',
+  'email: 'name@example.com
+}
+
+# Let's say that the request body looks like this:
+body = {
+  'name': 'New name',
+  'email': 'new@example.com'
+}
+
+# Update user
+for key in body.keys():
+  if key in user.keys():
+    user[key] = body[key]
+```
+
+### Example (Ask)
+In Ask it's much easier using the quickSet() method:
+```python
+$user = {
+  name: 'Name',
+  email: 'name@example.com
+}
+
+# Let's say that the request body looks like this:
+$body = {
+  name: 'New name',
+  email: 'new@example.com'
+}
+
+# Update user
+$user = quickSet($user, $body)
+```
+
+## Deep()
+
+
+
 

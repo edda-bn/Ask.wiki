@@ -1,4 +1,8 @@
 ![Ask](https://raw.githubusercontent.com/Buscedv/Ask/master/cover.png "Ask")
+
+Ask
+A backend programming language. Ask makes it incredibly easy to create REST apis. Ask directly transpiles to Flask so no new deployment procedures. Ask focuses on clear readable code and reduces a lot of boilerplate code when working with ex. databases.
+
 # Getting Started
 Ask's syntax is basically the same as Python, so all valid Python code is valid Ask code. Ask is a translation layer for Flask, and reduces a lot of boilerplate code.
 

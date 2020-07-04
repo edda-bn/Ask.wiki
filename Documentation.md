@@ -107,7 +107,7 @@ $user = quickSet($user, $body)
 ```
 
 ## Deep()
-Dep() is used for selecting a dictionary from a list of dictionaries by value in the said dictionary. This can be useful when you need to pick out ex. a product by an id from a list of products represented by dictionaries.
+Deep() is used for selecting a dictionary from a list of dictionaries by value in the said dictionary. This can be useful when you need to pick out ex. a product by an id from a list of products represented by dictionaries.
 
 ### Example (Python)
 ```python
@@ -155,6 +155,226 @@ $products = [
 # Let's say that we need to get the product with the id of 2.
 $selection = deep($products, {id: 2})
 ```
+
+# Databases
+Using a database is easy to setup and easy to work with in Ask. Ask reduces a lot of the Boilerplate code needed when doing the same thing i Flask.
+
+## Setup
+If you want to use a database in your project you need to initialize it at the top of your file with the following code:
+```python
+$_db.init()
+```
+
+Then you will need to set up database classes for you "tables". A database class is declared with the `db_class` keyword followed by the name of the class.
+
+The first part of the class is setting up what columns the class will use and what data type they are.
+
+All types start with `$_db.` and some of the datatypes also need to have a max length described in the parentheses after the datatype.
+
+**You can use the following data types:**
+
+- int -> Integer (whole number, ex. 35).
+- str -> String (A sequence of characters).
+- float -> Floating point number (ex. 3.5).
+
+**You can also specify other attributes:**
+
+- pk -> Primary key.
+- unique -> Unique.  
+
+Here is an example of a *Product* class.
+```python
+db_class Product:
+  $id = $_db.col($_db.int, $_db.pk)
+  $name = $_db.col($_db.str(100), $_db.unique)
+  $description = $_db.col($_db.str(200))
+  $price = $_db.col($_db.float)
+  $qty = $_db.col($_db.int)
+
+  def _init($self, $name, $description, $price, $qty):
+    $self.$name = $name
+    $self.$description = $description
+    $self.$price = $price
+    $self.$qty = $qty
+```
+
+You will also need a *serialization method* in the class for getting all values of the table in the format of ex. a dictionary. This method can look like this:
+
+```python
+# Serialization
+  def s($self):
+    return {
+      name: $self.$name,
+      description: $self.$description,
+      price: $self.$price,
+      qty: $self.$qty
+    }
+```
+
+### Creating the database
+When you for the first time execute your script you will first need to create the database. Open up the Python repl in your projects folder. Type `from app import db`, and then `db.create_all()`. This will create a file called *db.sqlite* in your projects folder.
+
+## Working with a database
+You can add to, select from, delete from, and save to the database.
+
+## Adding
+When adding you simply pass in a new instance of one of your database classes to this function: `$_db.add([instance here])`
+
+### Example (Route for creating a new product)
+```python
+@post('/product'):
+  if not $_body or 'name' not in $_body or 'description' not in $_body or 'price' not in $_body or 'qty' not in $_body:
+    status(400)
+  $name = $_body['name']
+  $description = $_body['description']
+  $price = $_body['price']
+  $qty = $_body['qty']
+
+  $new_product = Product($name, $description, $price, $qty)
+
+  $_db.add($new_product)
+
+  respond($new_product.s())
+```
+
+## Selecting (all)
+Querying all cols from a table. You do this with the `$_db.all()` method.
+
+### Example (getting all products)
+```python
+# Get all products
+@get('/product'):
+  $all_products = Product.$_db.all()
+  $response = []
+  
+  for $product in $all_products:
+    $response.append($product.s())
+  
+  respond($response)
+```
+
+## Selecting (specific)
+You can also select specific columns from a table. You do this with the `$_db.get([id])` method.
+
+### Example (getting a product by id)
+```python
+# Get a product
+@get('/product/$id'):
+  $product = Product.$_db.get($id)
+  
+  respond($product.s())
+```
+
+## Saving
+When you've deleted or updated a column in your table you need to save/commit those changes. You do this with the `$_db.save()` method.
+You delete with the `$_db.delete()` method
+
+### Example (updating a product)
+```python
+# Update a product
+@put('/product/$id'):
+  $product = Product.$_db.get($id)
+
+  $product.name = $_body['name']
+  $product.description = $_body['description']
+  $product.price= $_body['price']
+  $product.qty = $_body['qty']
+
+  $_db.save()
+
+  respond($product.s())
+```
+
+### Example (deleting a product)
+```python
+# Delete a product
+@delete('/product/$id'):
+  $product = Product.$_db.get($id)
+  $_db.delete($product)
+  
+  respond($product.s())
+```
+
+## The final script (for reference)
+```python
+# Initialize database
+$_db.init()
+
+# Product class/model
+db_class Product:
+  $id = $_db.col($_db.int, $_db.pk)
+  $name = $_db.col($_db.str(100), $_db.unique)
+  $description = $_db.col($_db.str(200))
+  $price = $_db.col($_db.float)
+  $qty = $_db.col($_db.int)
+
+  def _init($self, $name, $description, $price, $qty):
+    $self.$name = $name
+    $self.$description = $description
+    $self.$price = $price
+    $self.$qty = $qty
+
+  # Serialization
+  def s($self):
+    return {
+      name: $self.$name,
+      description: $self.$description,
+      price: $self.$price,
+      qty: $self.$qty
+    }
+
+# Create a product
+@post('/product'):
+  if not $_body or 'name' not in $_body or 'description' not in $_body or 'price' not in $_body or 'qty' not in $_body:
+    status(400)
+  $name = $_body['name']
+  $description = $_body['description']
+  $price = $_body['price']
+  $qty = $_body['qty']
+
+  $new_product = Product($name, $description, $price, $qty)
+
+  $_db.add($new_product)
+
+  respond($new_product.s())
+
+# Get all products
+@get('/product'):
+  $all_products = Product.$_db.all()
+  $response = []
+
+  for $product in $all_products:
+    $response.append($product.s())
+  
+  respond($response)
+
+# Get a product
+@get('/product/$id'):
+  $product = Product.$_db.get($id)
+  respond($product.s())
+
+# Update a product
+@put('/product/$id'):
+  $product = Product.$_db.get($id)
+
+  $product.name = $_body['name']
+  $product.description = $_body['description']
+  $product.price= $_body['price']
+  $product.qty = $_body['qty']
+
+  $_db.save()
+
+  respond($product.s())
+
+# Delete a product
+@delete('/product/$id'):
+  $product = Product.$_db.get($id)
+  $_db.delete($product)
+
+  respond($product.s())
+
+```
+
 
 
 

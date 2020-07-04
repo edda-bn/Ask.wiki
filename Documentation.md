@@ -16,10 +16,10 @@ A big difference between Python and Ask is that variables in Ask are written wit
 - (Optional) If you want to use the watcher: `python3 ask-watcher.py [your file].ask`, the watcher by default uses a 5 second time out between checking your file, you can change this with an optional argument: `python3 flask-watcher.py [your file].ask [number of seconds, ex. 3]`
 
 # Routes
-Scripts is built up of *routes* or *enpoints* which act like methods that get executed on requests to said route. You define a new route like this:
+Scripts is built up of *routes* or *endpoints* which act like methods that get executed on requests to said route. You define a new route like this:
 `@[method]('[path]'):`
 
-The *method* can be any http method (ie. `get`, `post`, `delete`, `put`, etc..). The *path* can contain parameters.
+The *method* can be any HTTP method (ie. `get`, `post`, `delete`, `put`, etc..). The *path* can contain parameters.
 ### Example
 ```python
 @post('/v1/product/$product_id):
@@ -118,7 +118,7 @@ $user = quickSet($user, $body)
 ```
 
 ## Deep()
-Deep() is used for selecting a dictionary from a list of dictionaries by value in the said dictionary. This can be useful when you need to pick out ex. a product by an id from a list of products represented by dictionaries.
+Deep() is used for selecting a dictionary from a list of dictionaries by value in the said dictionary. This can be useful when you need to pick out ex. a product by id from a list of products represented by dictionaries.
 
 ### Example (Python)
 ```python
@@ -168,7 +168,7 @@ $selection = deep($products, {id: 2})
 ```
 
 # Databases
-Using a database is easy to setup and easy to work with in Ask. Ask reduces a lot of the Boilerplate code needed when doing the same thing i Flask.
+Using a database is easy to set up and easy to work with in Ask. Ask reduces a lot of the Boilerplate code needed when doing the same thing i Flask.
 
 ## Setup
 If you want to use a database in your project you need to initialize it at the top of your file with the following code:

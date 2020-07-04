@@ -2,7 +2,14 @@
 # Getting Started
 Ask's syntax is basically the same as Python, so all valid Python code is valid Ask code. Ask is a translation layer for Flask, and reduces a lot of boilerplate code.
 
-A bg difference between Python and Ask is that variables in Ask are written with a `$` before.
+A big difference between Python and Ask is that variables in Ask are written with a `$` before.
+
+## Running Ask
+- Download the `aks.py` file. You can also download `ask-watcher.py` if you want to use live transpilation.
+- Write your code in a `.ask` file
+- Download `requirements.txt`, and install the requirements (`pip3 install -r requirements.txt`)
+- Transpile your code to Flask (Python) with `python3 ask.py [your file].ask`
+- (Optional) If you want to use the watcher: `python3 ask-watcher.py [your file].ask`, the watcher by default uses a 5 second time out between checking your file, you can change this with an optional argument: `python3 flask-watcher.py [your file].ask [number of seconds, ex. 3]`
 
 # Routes
 Scripts is built up of *routes* or *enpoints* which act like methods that get executed on requests to said route. You define a new route like this:

@@ -386,6 +386,51 @@ db_class Product:
 
 ```
 
+# JWT/Login
+Ask has a built-in system for JWT (JSON web token) authentication.
+
+## Setup
+No boilerplate setup code is needed for configuring a JWT loging system. YOu only need to tell Ask what secret key you are using.
+Put this somewhere at the top of your file:
+
+`$_auth.secret_key = [YOUR SECRET KEY]`
+
+## Logging in
+You use the `login()` function on the built-in `_auth` object to generate a token.
+
+`$_auth.login([USERNAME], [EXPIRY SECONDS])`
+
+## Example of a login route
+**NOTE!** *This is a demonstration example, you should use a database for a real-world login system!*
+
+```python
+@post('/login'):
+  if $_body['username'] and $_body['password'] == 'password':
+    $_auth.login($_body['username'], 30)
+
+    respond({token: $_auth.token.decode('utf-8')})
+  else:
+    respond('Unable to verify')
+```
+
+## Protecting routes
+You can protect any route and require a valid token when accessing that route with the `protected` decorator.
+
+### Example:
+```python
+&protected
+@get('/auth'):
+	respond('This is only viewable with a token')
+```
+
+This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise the route wil. return either *Missing token!* or *Invalid token!* (both 403 responses).
+
+# _auth properties
+You can use the following properties from the `_auth` object:
+- status : Return True if the user is logged in
+- secret_key : The secret key used for encoding/decoding tokens.
+- token : The current token
+- login() : Method for generating a JWT.
 
 
 

@@ -434,6 +434,16 @@ You can use the following properties from the `_auth` object:
 - encode() : This is basically the same method as `login()` but with encode you provide the payload to be encoded, while `login()` takes a username and automatically converts it to a payload dictionary with an expiration value. Use `encode()` if you want to encode more data than just a username and an expiration. NOTE! When using `encode()` you have to create at least a key called **exp** that holds the current unix epoch seconds as it's value.
 - is_valid() : Returns True if the current token is still valid.
 
+# Environment variables
+Use the built-in object `_env` to work with environment variables.
+
+## _Env Methods
+
+### Get()
+Returns the value of an environment variable
+*Usage*
+`$_env.get([KEY/ENV NAME])`
+
 
 
 

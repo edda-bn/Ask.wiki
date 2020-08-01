@@ -423,14 +423,16 @@ You can protect any route and require a valid token when accessing that route wi
 	respond('This is only viewable with a token')
 ```
 
-This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise the route wil. return either *Missing token!* or *Invalid token!* (both 403 responses).
+This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise the route will. return either *Missing token!* or *Invalid token!* (both 403 responses).
 
 # _auth properties
 You can use the following properties from the `_auth` object:
-- status : Return True if the user is logged in
 - secret_key : The secret key used for encoding/decoding tokens.
 - token : The current token
 - login() : Method for generating a JWT.
+- decode() : Return the payload for the current token.
+- encode() : This is basically the same method as `login()` but with encode you provide the payload to be encoded, while `login()` takes a username and automatically converts it to a payload dictionary with an expiration value. Use `encode()` if you want to encode more data than just a username and an expiration. NOTE! When using `encode()` you have to create at least a key called **exp** that holds the current unix epoch seconds as it's value.
+- is_valid() : Returns True if the current token is still valid.
 
 
 

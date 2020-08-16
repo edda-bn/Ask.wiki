@@ -477,3 +477,10 @@ You can set up limiting for any route using the `limit` decorator.
 @get('/example'):
     respond('Hello, World!')
 ```
+
+# Other Useful Methods
+
+## Halt()
+Halt stops the rest of the script and responds with a message and a status code.
+*Usage**
+halt([MESSAGE], [STATUS CODE])

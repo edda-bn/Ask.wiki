@@ -6,8 +6,6 @@ A backend programming language. Ask makes it incredibly easy to create REST apis
 # Getting Started
 Ask's syntax is basically the same as Python, so all valid Python code is valid Ask code. Ask is a translation layer for Flask, and reduces a lot of boilerplate code.
 
-A big difference between Python and Ask is that variables in Ask are written with a `$` before.
-
 ## Running Ask
 - Download the `aks.py` file. You can also download `ask-watcher.py` if you want to use live transpilation.
 - Write your code in a `.ask` file
@@ -22,41 +20,41 @@ Scripts is built up of *routes* or *endpoints* which act like methods that get e
 The *method* can be any HTTP method (ie. `get`, `post`, `delete`, `put`, etc..). The *path* can contain parameters.
 ### Example
 ```python
-@post('/v1/product/$product_id):
+@post('/v1/product/<product_id>):
 ```
 
 # Request body
 You can obtain the JSON body of a request with the built-in `_body` variable.
 ### Example
 ```python
-@post('/v1/product/$product_id):
-  $products[$id]['name'] = $_body['name']
-  $products[$id]['price'] = $_body['price']
+@post('/v1/product/<product_id>):
+  products[id]['name'] = _body['name']
+  products[id]['price'] = _body['price']
 ```
 
 # Response
 You can return a response from a route with the `respond()` method, which also converts the data to JSON. You can also return a status with the `status()` method.
 ### Example
 ```python
-@post('/v1/product/$product_id):
-  if $id in $products.keys():
-    $products[$id]['name'] = $_body['name']
-    $products[$id]['price'] = $_body['price']
+@post('/v1/product/<product_id>):
+  if id in products.keys():
+    products[id]['name'] = _body['name']
+    products[id]['price'] = _body['price']
   
-    respond($products[$id])
+    respond(products[id])
   
   status(404)
 ```
 
 # Classes
-The constructor method for a class can use the name `_init` instead of the Python built-in `__init__`. Using `_init` fits in better with the other built-in names in Ask like ex. `$_body` and `$_db`.
+The constructor method for a class or model can use the name `_init` instead of the Python built-in `__init__`. Using `_init` fits in better with the other built-in names in Ask like ex. `_body` and `_db`.
 
 # Dictionaries
 In Ask dictionaries can be created with a JavaScript-like syntax (you don't have to put quotes around keys):
 
 Ask
 ```javascript
-$product = {
+product = {
   id: 1,
   name: 'Product 1',
   price: 40.5
@@ -73,7 +71,7 @@ product = {
 ```
 
 # Useful Built-In Methods
-Ask has a few built-in methods that make ex. updating dictionaries on a put request easier.
+Ask has a few built-in methods that make ex. updating dictionaries on ex. a PUT request easier.
 
 ## quickSet()
 The quickSet() method can update all values with corresponding keys in a dictionary from ex. the body of a request.
@@ -102,23 +100,23 @@ for key in body.keys():
 ### Example (Ask)
 In Ask it's much easier using the quickSet() method:
 ```python
-$user = {
+user = {
   name: 'Name',
   email: 'name@example.com
 }
 
 # Let's say that the request body looks like this:
-$body = {
+body = {
   name: 'New name',
   email: 'new@example.com'
 }
 
 # Update user
-$user = quickSet($user, $body)
+user = quickSet(user, body)
 ```
 
 ## Deep()
-Deep() is used for selecting a dictionary from a list of dictionaries by value in the said dictionary. This can be useful when you need to pick out ex. a product by id from a list of products represented by dictionaries.
+Deep() is used for selecting a dictionary from a list of dictionaries by value in said dictionary. This can be useful when you need to pick out ex. a product by id from a list of products represented by dictionaries.
 
 ### Example (Python)
 ```python
@@ -148,7 +146,7 @@ for product in products:
 
 ### Example (Ask)
 ```python
-$products = [
+products = [
   {
     id: 1,
     title: 'Product 1'
@@ -164,23 +162,18 @@ $products = [
 ]
 
 # Let's say that we need to get the product with the id of 2.
-$selection = deep($products, {id: 2})
+selection = deep(products, {id: 2})
 ```
 
 # Databases
 Using a database is easy to set up and easy to work with in Ask. Ask reduces a lot of the Boilerplate code needed when doing the same thing i Flask.
 
 ## Setup
-If you want to use a database in your project you need to initialize it at the top of your file with the following code:
-```python
-$_db.init()
-```
+You will need to set up database models for your "tables". A database model is declared with the `model` keyword followed by the name of the model.
 
-Then you will need to set up database classes for you "tables". A database class is declared with the `db_class` keyword followed by the name of the class.
+The first part of the model is setting up what columns the model will use and what data type they are.
 
-The first part of the class is setting up what columns the class will use and what data type they are.
-
-All types start with `$_db.` and some of the datatypes also need to have a max length described in the parentheses after the datatype.
+All types start with `_db.` and some of the data types also support max length rules described in the parentheses after the datatype.
 
 **You can use the following data types:**
 
@@ -191,198 +184,212 @@ All types start with `$_db.` and some of the datatypes also need to have a max l
 **You can also specify other attributes:**
 
 - pk -> Primary key.
-- unique -> Unique.  
+- unique -> Unique.
+- nullable -> Nullable. 
 
-Here is an example of a *Product* class.
+Here is an example of a *Product* model.
 ```python
-db_class Product:
-  $id = $_db.col($_db.int, $_db.pk)
-  $name = $_db.col($_db.str(100), $_db.unique)
-  $description = $_db.col($_db.str(200))
-  $price = $_db.col($_db.float)
-  $qty = $_db.col($_db.int)
+model Product:
+  id = _db.col(_db.int, _db.pk)
+  name = _db.col(_db.str(100), _db.unique)
+  description = _db.col(_db.str(200))
+  price = _db.col(_db.float)
+  qty = _db.col(_db.int)
 
-  def _init($self, $name, $description, $price, $qty):
-    $self.$name = $name
-    $self.$description = $description
-    $self.$price = $price
-    $self.$qty = $qty
+  def _init(self, name, description, price, qty):
+    self.name = name
+    self.description = description
+    self.price = price
+    self.qty = qty
 ```
 
-You will also need a *serialization method* in the class for getting all values of the table in the format of ex. a dictionary. This method can look like this:
+You might also need a *serialization method* in the model for getting all values of the table in the format of ex. a dictionary. A serialization method can look like this:
 
 ```python
 # Serialization
-  def s($self):
+  def s(self):
     return {
-      name: $self.$name,
-      description: $self.$description,
-      price: $self.$price,
-      qty: $self.$qty
+      name: self.name,
+      description: self.description,
+      price: self.price,
+      qty: self.qty
     }
 ```
-
-### Creating the database
-When you for the first time execute your script you will first need to create the database. Open up the Python repl in your projects folder. Type `from app import db`, and then `db.create_all()`. This will create a file called *db.sqlite* in your projects folder.
 
 ## Working with a database
 You can add to, select from, delete from, and save to the database.
 
 ## Adding
-When adding you simply pass in a new instance of one of your database classes to this function: `$_db.add([instance here])`
+When adding you simply pass in a new instance of one of your database classes to this function: `_db.add([instance here])`
 
 ### Example (Route for creating a new product)
 ```python
 @post('/product'):
-  if not $_body or 'name' not in $_body or 'description' not in $_body or 'price' not in $_body or 'qty' not in $_body:
+  if not _body or 'name' not in _body or 'description' not in _body or 'price' not in _body or 'qty' not in _body:
     status(400)
-  $name = $_body['name']
-  $description = $_body['description']
-  $price = $_body['price']
-  $qty = $_body['qty']
+  name = _body['name']
+  description = _body['description']
+  price = _body['price']
+  qty = _body['qty']
 
-  $new_product = Product($name, $description, $price, $qty)
+  new_product = Product(name, description, price, qty)
 
-  $_db.add($new_product)
+  _db.add(new_product)
 
-  respond($new_product.s())
+  respond(new_product.s())
 ```
 
 ## Selecting (all)
-Querying all cols from a table. You do this with the `$_db.all()` method.
+Querying all rows from a table. You do this with the `_db.all()` method.
 
 ### Example (getting all products)
 ```python
 # Get all products
 @get('/product'):
-  $all_products = Product.$_db.all()
-  $response = []
+  all_products = Product._db.all()
+  response = []
   
-  for $product in $all_products:
-    $response.append($product.s())
+  for product in all_products:
+    response.append(product.s())
   
-  respond($response)
+  respond(response)
 ```
 
 ## Selecting (specific)
-You can also select specific columns from a table. You do this with the `$_db.get([id])` method.
+You can also select specific rows from a table. You do this with the `_db.get([id])` method.
 
 ### Example (getting a product by id)
 ```python
 # Get a product
-@get('/product/$id'):
-  $product = Product.$_db.get($id)
+@get('/product/<id>)'):
+  product = Product._db.get(id)
   
-  respond($product.s())
+  respond(product.s())
+```
+
+## Selecting and Filtering
+You can select rows based on a set of requirements or filters.
+
+### Example (selecting all products that cost 200)
+```python
+@get('/product/<id>'):
+  products = Product._db.get_by(price=200)
+  
+  result = []
+  
+  for product in products:
+    result.append(product.s())
+  
+  respond(result)
 ```
 
 ## Saving
-When you've deleted or updated a column in your table you need to save/commit those changes. You do this with the `$_db.save()` method.
-You delete with the `$_db.delete()` method
+When you've deleted or updated a row in your model you need to save/commit those changes. You do this with the `_db.save()` method.
+You delete with the `_db.delete()` method
 
 ### Example (updating a product)
 ```python
 # Update a product
-@put('/product/$id'):
-  $product = Product.$_db.get($id)
+@put('/product/<id>)'):
+  product = Product._db.get(id)
 
-  $product.name = $_body['name']
-  $product.description = $_body['description']
-  $product.price= $_body['price']
-  $product.qty = $_body['qty']
+  product.name = _body['name']
+  product.description = _body['description']
+  product.price= _body['price']
+  product.qty = _body['qty']
 
-  $_db.save()
+  _db.save()
 
-  respond($product.s())
+  respond(product.s())
 ```
 
 ### Example (deleting a product)
 ```python
 # Delete a product
-@delete('/product/$id'):
-  $product = Product.$_db.get($id)
-  $_db.delete($product)
+@delete('/product/<id>)'):
+  product = Product._db.get(id)
+  _db.delete(product)
   
-  respond($product.s())
+  respond(product.s())
 ```
 
 ## The final script (for reference)
 ```python
 # Initialize database
-$_db.init()
+_db.init()
 
 # Product class/model
 db_class Product:
-  $id = $_db.col($_db.int, $_db.pk)
-  $name = $_db.col($_db.str(100), $_db.unique)
-  $description = $_db.col($_db.str(200))
-  $price = $_db.col($_db.float)
-  $qty = $_db.col($_db.int)
+  id = _db.col(_db.int, _db.pk)
+  name = _db.col(_db.str(100), _db.unique)
+  description = _db.col(_db.str(200))
+  price = _db.col(_db.float)
+  qty = _db.col(_db.int)
 
-  def _init($self, $name, $description, $price, $qty):
-    $self.$name = $name
-    $self.$description = $description
-    $self.$price = $price
-    $self.$qty = $qty
+  def _init(self, name, description, price, qty):
+    self.name = name
+    self.description = description
+    self.price = price
+    self.qty = qty
 
   # Serialization
-  def s($self):
+  def s(self):
     return {
-      name: $self.$name,
-      description: $self.$description,
-      price: $self.$price,
-      qty: $self.$qty
+      name: self.name,
+      description: self.description,
+      price: self.price,
+      qty: self.qty
     }
 
 # Create a product
 @post('/product'):
-  if not $_body or 'name' not in $_body or 'description' not in $_body or 'price' not in $_body or 'qty' not in $_body:
+  if not _body or 'name' not in _body or 'description' not in _body or 'price' not in _body or 'qty' not in _body:
     status(400)
-  $name = $_body['name']
-  $description = $_body['description']
-  $price = $_body['price']
-  $qty = $_body['qty']
+  name = _body['name']
+  description = _body['description']
+  price = _body['price']
+  qty = _body['qty']
 
-  $new_product = Product($name, $description, $price, $qty)
+  new_product = Product(name, description, price, qty)
 
-  $_db.add($new_product)
+  _db.add(new_product)
 
-  respond($new_product.s())
+  respond(new_product.s())
 
 # Get all products
 @get('/product'):
-  $all_products = Product.$_db.all()
-  $response = []
+  all_products = Product._db.all()
+  response = []
 
-  for $product in $all_products:
-    $response.append($product.s())
+  for product in all_products:
+    response.append(product.s())
   
-  respond($response)
+  respond(response)
 
 # Get a product
-@get('/product/$id'):
-  $product = Product.$_db.get($id)
-  respond($product.s())
+@get('/product/<id>)'):
+  product = Product._db.get(id)
+  respond(product.s())
 
 # Update a product
-@put('/product/$id'):
-  $product = Product.$_db.get($id)
+@put('/product/<id>)'):
+  product = Product._db.get(id)
 
-  $product.name = $_body['name']
-  $product.description = $_body['description']
-  $product.price= $_body['price']
-  $product.qty = $_body['qty']
+  product.name = _body['name']
+  product.description = _body['description']
+  product.price= _body['price']
+  product.qty = _body['qty']
 
-  $_db.save()
+  _db.save()
 
-  respond($product.s())
+  respond(product.s())
 
 # Delete a product
-@delete('/product/$id'):
-  $product = Product.$_db.get($id)
-  $_db.delete($product)
+@delete('/product/<id>)'):
+  product = Product._db.get(id)
+  _db.delete(product)
 
-  respond($product.s())
+  respond(product.s())
 
 ```
 
@@ -390,25 +397,25 @@ db_class Product:
 Ask has a built-in system for JWT (JSON web token) authentication.
 
 ## Setup
-No boilerplate setup code is needed for configuring a JWT loging system. YOu only need to tell Ask what secret key you are using.
+No boilerplate setup code is needed for configuring a JWT loging system. Yuu only need to tell Ask what secret key you are using.
 Put this somewhere at the top of your file:
 
-`$_auth.secret_key = [YOUR SECRET KEY]`
+`_auth.secret_key = [YOUR SECRET KEY]`
 
 ## Logging in
 You use the `login()` function on the built-in `_auth` object to generate a token.
 
-`$_auth.login([USERNAME], [EXPIRY SECONDS])`
+`_auth.login([USERNAME], [EXPIRY SECONDS])`
 
 ## Example of a login route
 **NOTE!** *This is a demonstration example, you should use a database for a real-world login system!*
 
 ```python
 @post('/login'):
-  if $_body['username'] and $_body['password'] == 'password':
-    $_auth.login($_body['username'], 30)
+  if _body['username'] and _body['password'] == 'password':
+    _auth.login(_body['username'], 30)
 
-    respond({token: $_auth.token.decode('utf-8')})
+    respond({token: _auth.token.decode('utf-8')})
   else:
     respond('Unable to verify')
 ```
@@ -442,8 +449,31 @@ Use the built-in object `_env` to work with environment variables.
 ### Get()
 Returns the value of an environment variable
 *Usage*
-`$_env.get([KEY/ENV NAME])`
+`_env.get([KEY/ENV NAME])`
 
 
+# Hashing
+Ask has a built-in set of methods for hashing using the sha256 algorithm. These methods can be call using the built in '_hash' object.
 
+## _Hash Methods
 
+### Hash()
+Takes in a value and returns that value hashed with sha256.
+*Usage*
+`_hash.hash([VALUE])`
+
+### Check()
+Takes in a hashed value and a non-hashed value and returns True if they match.
+*Usage*
+`_hash.check([SHA56 HASH], [VALUE])`
+
+# Prevent Attacks with Limiting
+You can secure your routes by setting up a limiter rule. These rules can ex. only allow a request (from the same IP) every 5 seconds. Rules are described in "natural language", ex. `5 per minute` or `100/day`, etc..
+You can set up limiting for any route using the `limit` decorator.
+
+### Example
+```python
+&limit('100 per hour')
+@get('/example'):
+    respond('Hello, World!')
+```

@@ -20,30 +20,44 @@ Scripts is built up of *routes* or *endpoints* which act like methods that get e
 The *method* can be any HTTP method (ie. `get`, `post`, `delete`, `put`, etc..). The *path* can contain parameters.
 ### Example
 ```python
-@post('/v1/product/<product_id>):
+@post('/v1/product/<product_id>'):
 ```
 
-# Request body
-You can obtain the JSON body of a request with the built-in `_body` variable.
+# Request data
+You can obtain the JSON body, form data, and query parameters/arguments of a request with various built-in dictionaries.
+- _body -> JSON Body.
+- _form -> Form data.
+- _args -> Query params/args.
+- _req -> All combined together.
+
 ### Example
 ```python
-@post('/v1/product/<product_id>):
-  products[id]['name'] = _body['name']
-  products[id]['price'] = _body['price']
+@post('/v1/product/<product_id>'):
+    # Get the JSON body of the request
+    products[id]['name'] = _body['name']
+
+    # Form data
+    products[id]['name'] = _form['name']
+
+    # Query params/arguments
+    products[id]['name'] = _args['name']
+
+    # All request data sources combined together
+    products[id]['name'] = _req['name']
 ```
 
 # Response
-You can return a response from a route with the `respond()` method, which also converts the data to JSON. You can also return a status with the `status()` method.
+You can return a response from a route with the `respond` keyword or `return` keyword. Best practice is to use `respond` when you are sending back data to the user, it's technically an alias for `return` but it makes the code more readable. You can also return a message with a specific status code with the `status()` method.
 ### Example
 ```python
 @post('/v1/product/<product_id>):
-  if id in products.keys():
-    products[id]['name'] = _body['name']
-    products[id]['price'] = _body['price']
+    if id in products.keys():
+        products[id]['name'] = _body['name']
+        products[id]['price'] = _body['price']
+        
+        respond products[id]
   
-    respond(products[id])
-  
-  status(404)
+    status('Not found!', 404)
 ```
 
 # Classes
@@ -55,60 +69,60 @@ In Ask dictionaries can be created with a JavaScript-like syntax (you don't have
 Ask
 ```javascript
 product = {
-  id: 1,
-  name: 'Product 1',
-  price: 40.5
+    id: 1,
+    name: 'Product 1',
+    price: 40.5
 }
 ```
 
 Python
-```javascript
+```python
 product = {
-  'id': 1,
-  'name': 'Product 1',
-  'price': 40.5
+    'id': 1,
+    'name': 'Product 1',
+    'price': 40.5
 }
 ```
 
 # Useful Built-In Methods
-Ask has a few built-in methods that make ex. updating dictionaries on ex. a PUT request easier.
+Ask has a few built-in methods that makes common tasks easier.
 
-## quickSet()
-The quickSet() method can update all values with corresponding keys in a dictionary from ex. the body of a request.
+## quick_set()
+The quick_set() method can update all values with corresponding keys in a dictionary from ex. the body of a request.
 
 ### Example (Python):
 In Python you would have to do this:
 
 ```python
 user = {
-  'name': 'Name',
-  'email: 'name@example.com
+    'name': 'Name',
+    'email': 'name@example.com'
 }
 
 # Let's say that the request body looks like this:
 body = {
-  'name': 'New name',
-  'email': 'new@example.com'
+    'name': 'New name',
+    'email': 'new@example.com'
 }
 
 # Update user
 for key in body.keys():
-  if key in user.keys():
-    user[key] = body[key]
+    if key in user.keys():
+      user[key] = body[key]
 ```
 
 ### Example (Ask)
 In Ask it's much easier using the quickSet() method:
 ```python
 user = {
-  name: 'Name',
-  email: 'name@example.com
+    name: 'Name',
+    email: 'name@example.com
 }
 
 # Let's say that the request body looks like this:
 body = {
-  name: 'New name',
-  email: 'new@example.com'
+    name: 'New name',
+    email: 'new@example.com'
 }
 
 # Update user
@@ -121,52 +135,80 @@ Deep() is used for selecting a dictionary from a list of dictionaries by value i
 ### Example (Python)
 ```python
 products = [
-  {
-    'id': 1,
-    'title': 'Product 1'
-  },
-  {
-    'id': 2,
-    'title': 'Product 2'
-  },
-  {
-    'id': 3,
-    'title': 'Product 3'
-  }
+    {
+      'id': 1,
+      'title': 'Product 1'
+    },
+    {
+      'id': 2,
+      'title': 'Product 2'
+    },
+    {
+      'id': 3,
+      'title': 'Product 3'
+    }
 ]
 
 # Let's say that we need to get the product with the id of 2.
 selection = {}
 
 for product in products:
-  if product['id'] == 2:
-    selection = product
-    break
+    if product['id'] == 2:
+      selection = product
+      break
 ```
 
 ### Example (Ask)
 ```python
 products = [
-  {
-    id: 1,
-    title: 'Product 1'
-  },
-  {
-    id: 2,
-    title: 'Product 2'
-  },
-  {
-    id: 3,
-    title: 'Product 3'
-  }
+    {
+      id: 1,
+      title: 'Product 1'
+    },
+    {
+      id: 2,
+      title: 'Product 2'
+    },
+    {
+      id: 3,
+      title: 'Product 3'
+    }
 ]
 
 # Let's say that we need to get the product with the id of 2.
 selection = deep(products, {id: 2})
 ```
 
+## serialize()
+Automatic serialization of database queries. Note! To be able to utilize `serialize()` your database models need to have their own serialization method called: `s()` (like in our examples).
+
+## Example (Ask)
+```python
+db_class User:
+    id = _db.col(_db.int, _db.pk)
+    username = _db.col(_db.str(100))
+    password = _db.col(_db.str(256))
+    fname = _db.col(_db.str(100))
+    sname = _db.col(_db.str(100))
+
+    def _init(self, username, password, fname, sname):
+    self.username = username
+    self.password = _hash.hash(password)
+    self.fname = fname
+    self.sname = sname
+
+    def s(self):
+        return {
+            username: self.username,
+            name: self.fname + ' ' + self.sname
+        }
+
+@get('/users'):
+    respond {users: serialize(User._db.all())}
+```
+
 # Databases
-Using a database is easy to set up and easy to work with in Ask. Ask reduces a lot of the Boilerplate code needed when doing the same thing i Flask.
+Using a database is easy to set up and easy to work with. Ask reduces a lot of the Boilerplate code needed when doing the same thing in Flask.
 
 ## Setup
 You will need to set up database models for your "tables". A database model is declared with the `model` keyword followed by the name of the model.
@@ -180,6 +222,7 @@ All types start with `_db.` and some of the data types also support max length r
 - int -> Integer (whole number, ex. 35).
 - str -> String (A sequence of characters).
 - float -> Floating point number (ex. 3.5).
+- bool -> Boolean value (True or False).
 
 **You can also specify other attributes:**
 
@@ -189,30 +232,30 @@ All types start with `_db.` and some of the data types also support max length r
 
 Here is an example of a *Product* model.
 ```python
-model Product:
-  id = _db.col(_db.int, _db.pk)
-  name = _db.col(_db.str(100), _db.unique)
-  description = _db.col(_db.str(200))
-  price = _db.col(_db.float)
-  qty = _db.col(_db.int)
-
-  def _init(self, name, description, price, qty):
-    self.name = name
-    self.description = description
-    self.price = price
-    self.qty = qty
+db_class Product:
+    id = _db.col(_db.int, _db.pk)
+    name = _db.col(_db.str(100), _db.unique)
+    description = _db.col(_db.str(200))
+    price = _db.col(_db.float)
+    qty = _db.col(_db.int)
+    
+    def _init(self, name, description, price, qty):
+        self.name = name
+        self.description = description
+        self.price = price
+        self.qty = qty
 ```
 
 You might also need a *serialization method* in the model for getting all values of the table in the format of ex. a dictionary. A serialization method can look like this:
 
 ```python
 # Serialization
-  def s(self):
+def s(self):
     return {
-      name: self.name,
-      description: self.description,
-      price: self.price,
-      qty: self.qty
+        name: self.name,
+        description: self.description,
+        price: self.price,
+        qty: self.qty
     }
 ```
 
@@ -225,18 +268,18 @@ When adding you simply pass in a new instance of one of your database classes to
 ### Example (Route for creating a new product)
 ```python
 @post('/product'):
-  if not _body or 'name' not in _body or 'description' not in _body or 'price' not in _body or 'qty' not in _body:
-    status(400)
-  name = _body['name']
-  description = _body['description']
-  price = _body['price']
-  qty = _body['qty']
+    if not _body or 'name' not in _body or 'description' not in _body or 'price' not in _body or 'qty' not in _body:
+        status('Missing params', 400)
+    
+    name = _body['name']
+    description = _body['description']
+    price = _body['price']
+    qty = _body['qty']
+ 
+    new_product = Product(name, description, price, qty)
+    _db.add(new_product)
 
-  new_product = Product(name, description, price, qty)
-
-  _db.add(new_product)
-
-  respond(new_product.s())
+    respond new_product.s()
 ```
 
 ## Selecting (all)
@@ -246,13 +289,9 @@ Querying all rows from a table. You do this with the `_db.all()` method.
 ```python
 # Get all products
 @get('/product'):
-  all_products = Product._db.all()
-  response = []
-  
-  for product in all_products:
-    response.append(product.s())
-  
-  respond(response)
+    all_products = Product._db.all()
+    
+    respond {products: serialize(all_products)}
 ```
 
 ## Selecting (specific)
@@ -262,9 +301,9 @@ You can also select specific rows from a table. You do this with the `_db.get([i
 ```python
 # Get a product
 @get('/product/<id>)'):
-  product = Product._db.get(id)
-  
-  respond(product.s())
+    product = Product._db.get(id)
+    
+    respond product.s()
 ```
 
 ## Selecting and Filtering
@@ -273,14 +312,9 @@ You can select rows based on a set of requirements or filters.
 ### Example (selecting all products that cost 200)
 ```python
 @get('/product/<id>'):
-  products = Product._db.get_by(price=200)
-  
-  result = []
-  
-  for product in products:
-    result.append(product.s())
-  
-  respond(result)
+    products = Product._db.get_by(price=200)
+    
+    respond {products: serialize(products)}
 ```
 
 ## Saving
@@ -291,113 +325,32 @@ You delete with the `_db.delete()` method
 ```python
 # Update a product
 @put('/product/<id>)'):
-  product = Product._db.get(id)
+    product = Product._db.get(id)
+    product.name = _body['name']
+    product.description = _body['description']
+    product.price= _body['price']
+    product.qty = _body['qty']
+ 
+    _db.save()
 
-  product.name = _body['name']
-  product.description = _body['description']
-  product.price= _body['price']
-  product.qty = _body['qty']
-
-  _db.save()
-
-  respond(product.s())
+    respond product.s()
 ```
 
 ### Example (deleting a product)
 ```python
 # Delete a product
 @delete('/product/<id>)'):
-  product = Product._db.get(id)
-  _db.delete(product)
-  
-  respond(product.s())
-```
-
-## The final script (for reference)
-```python
-# Initialize database
-_db.init()
-
-# Product class/model
-db_class Product:
-  id = _db.col(_db.int, _db.pk)
-  name = _db.col(_db.str(100), _db.unique)
-  description = _db.col(_db.str(200))
-  price = _db.col(_db.float)
-  qty = _db.col(_db.int)
-
-  def _init(self, name, description, price, qty):
-    self.name = name
-    self.description = description
-    self.price = price
-    self.qty = qty
-
-  # Serialization
-  def s(self):
-    return {
-      name: self.name,
-      description: self.description,
-      price: self.price,
-      qty: self.qty
-    }
-
-# Create a product
-@post('/product'):
-  if not _body or 'name' not in _body or 'description' not in _body or 'price' not in _body or 'qty' not in _body:
-    status(400)
-  name = _body['name']
-  description = _body['description']
-  price = _body['price']
-  qty = _body['qty']
-
-  new_product = Product(name, description, price, qty)
-
-  _db.add(new_product)
-
-  respond(new_product.s())
-
-# Get all products
-@get('/product'):
-  all_products = Product._db.all()
-  response = []
-
-  for product in all_products:
-    response.append(product.s())
-  
-  respond(response)
-
-# Get a product
-@get('/product/<id>)'):
-  product = Product._db.get(id)
-  respond(product.s())
-
-# Update a product
-@put('/product/<id>)'):
-  product = Product._db.get(id)
-
-  product.name = _body['name']
-  product.description = _body['description']
-  product.price= _body['price']
-  product.qty = _body['qty']
-
-  _db.save()
-
-  respond(product.s())
-
-# Delete a product
-@delete('/product/<id>)'):
-  product = Product._db.get(id)
-  _db.delete(product)
-
-  respond(product.s())
-
+    product = Product._db.get(id)
+    _db.delete(product)
+    
+    respond product.s()
 ```
 
 # JWT/Login
 Ask has a built-in system for JWT (JSON web token) authentication.
 
 ## Setup
-No boilerplate setup code is needed for configuring a JWT loging system. Yuu only need to tell Ask what secret key you are using.
+No boilerplate setup code is needed for configuring a JWT login system. Yuo only need to tell Ask what secret key you are using.
 Put this somewhere at the top of your file:
 
 `_auth.secret_key = [YOUR SECRET KEY]`
@@ -412,12 +365,12 @@ You use the `login()` function on the built-in `_auth` object to generate a toke
 
 ```python
 @post('/login'):
-  if _body['username'] and _body['password'] == 'password':
-    _auth.login(_body['username'], 30)
+    if _body['username'] and _body['password'] == 'password':
+        _auth.login(_body['username'], 3600)
 
-    respond({token: _auth.token.decode('utf-8')})
-  else:
-    respond('Unable to verify')
+        respond {token: _auth.get_token()}
+    else:
+        respond 'Unable to verify'
 ```
 
 ## Protecting routes
@@ -427,19 +380,20 @@ You can protect any route and require a valid token when accessing that route wi
 ```python
 &protected
 @get('/auth'):
-	respond('This is only viewable with a token')
+    respond 'This is only viewable with a token'
 ```
 
-This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise the route will. return either *Missing token!* or *Invalid token!* (both 403 responses).
+This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise the route will. return either *Missing token!* or *Invalid token!* (400/401 responses).
 
 # _auth properties
 You can use the following properties from the `_auth` object:
 - secret_key : The secret key used for encoding/decoding tokens.
-- token : The current token
 - login() : Method for generating a JWT.
 - decode() : Return the payload for the current token.
 - encode() : This is basically the same method as `login()` but with encode you provide the payload to be encoded, while `login()` takes a username and automatically converts it to a payload dictionary with an expiration value. Use `encode()` if you want to encode more data than just a username and an expiration. NOTE! When using `encode()` you have to create at least a key called **exp** that holds the current unix epoch seconds as it's value.
 - is_valid() : Returns True if the current token is still valid.
+- get_token() : Returns the token as a string.
+- user() : Returns the user/username/email of the current authenticated user's token, you can also access this via the decode method: `_auth.decode()['user']`.
 
 # Environment variables
 Use the built-in object `_env` to work with environment variables.
@@ -475,12 +429,10 @@ You can set up limiting for any route using the `limit` decorator.
 ```python
 &limit('100 per hour')
 @get('/example'):
-    respond('Hello, World!')
+    respond 'Hello, World!'
 ```
 
-# Other Useful Methods
-
-## Halt()
-Halt stops the rest of the script and responds with a message and a status code.
-*Usage**
-halt([MESSAGE], [STATUS CODE])
+# Help & Feedback
+I am happy to help if you have any problems or questions. Please also message me if you find any bugs/problems in Ask and/or this documentation.
+[GitHub](https.//github.com/Buscedv)
+[Email](mailto:me@edvard.dev)

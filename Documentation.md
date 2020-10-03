@@ -434,5 +434,7 @@ You can set up limiting for any route using the `limit` decorator.
 
 # Help & Feedback
 I am happy to help if you have any problems or questions. Please also message me if you find any bugs/problems in Ask and/or this documentation.
+
 [GitHub](https.//github.com/Buscedv)
+
 [Email](mailto:me@edvard.dev)

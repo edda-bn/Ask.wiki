@@ -179,10 +179,10 @@ products = [
 selection = deep(products, {id: 2})
 ```
 
-## serialize()
+## Serialize()
 Automatic serialization of database queries. Note! To be able to utilize `serialize()` your database models need to have their own serialization method called: `s()` (like in our examples).
 
-## Example (Ask)
+### Example (Ask)
 ```python
 db_class User:
     id = _db.col(_db.int, _db.pk)
@@ -344,6 +344,35 @@ You delete with the `_db.delete()` method
     _db.delete(product)
     
     respond product.s()
+```
+
+## Checking if a row exists in a table
+You can check whether or not a row exists in a database table with the `exists()` function. It returns a boolean (True/False) and takes a database query as a parameter.
+
+### Example (checking if a username is available)
+```python
+db_class User:
+    id = _db.col(_db.int, _db.pk)
+    username = _db.col(_db.str(100), _db.unique)
+    password = _db.col(_db.str(256))
+
+    def _init(self, username, password):
+        self.username = username
+        self.password = _hash.hash(password)
+
+@post('/user/signup'):
+    if not _body['username'] or not _body['password']:
+        status('A username and a password is required', 400)
+
+    # Check if user exists
+    tmp_user = User._db.get_by(username=_body['username'])
+    if _db.exists(tmp_user):
+        status('Username taken', 400)
+
+    new_user = User(_body['username'], _body['password'])
+    _db.add(new_user)
+
+    respond new_user.s()
 ```
 
 # JWT/Login

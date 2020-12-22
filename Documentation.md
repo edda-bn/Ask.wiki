@@ -1,4 +1,4 @@
-<img src="https://ask.edvard.dev/banner.png" alt="Ask" height="5vh">
+<img src="https://ask.edvard.dev/banner.png" alt="Ask" height="15vh">
 
 # Ask
 A backend programming language. Ask makes it incredibly easy to create REST APIs. Ask directly transpiles to Flask so no new deployment procedures are needed. Ask focuses on clear readable code and reduces a lot of boilerplate code when working with e.g. databases and JWT authentication.

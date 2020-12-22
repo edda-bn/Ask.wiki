@@ -504,7 +504,7 @@ You can change the location and file name of the automatically generated sqlite 
 ```
 
 # Help & Feedback
-I am happy to help if you have any problems or questions. Please also message me if you find any bugs/problems in Ask and/or this documentation.
+I am happy to help if you have any problems or questions. Please also message me if you find any bugs/problems in Ask and/or in this documentation.
 
 [GitHub](https.//github.com/Buscedv)
 

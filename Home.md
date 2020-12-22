@@ -6,4 +6,4 @@ A backend programming language. Ask makes it incredibly easy to create REST APIs
 - Built-in JWT (JSON web token) authentication.
 - Simple database management.
 - Syntax heavily inspired by Python.
-- Transpiles to a single `app.py` Flask app with no extra modules, libraries, etc. needed.
+- Transpiles to a single file Flask app with no extra modules, libraries, etc. needed.

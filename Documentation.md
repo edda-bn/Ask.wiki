@@ -468,7 +468,7 @@ You can set up limiting for any route using the `limit` decorator.
 
 # Askfile & Configuring the Transpiler
 
-You can configure and change default settings for the transpiler by create a file called *Askfile* in your project's root directory. It's a JSON file that contains sections that contain properties.
+You can configure and change default settings for the transpiler by creating a file called *Askfile* in your project's root directory. It's a JSON file built up of *sections* that contain *properties*.
 
 ### Example of an Askfile
 ```json

@@ -466,6 +466,43 @@ You can set up limiting for any route using the `limit` decorator.
     respond 'Hello, World!'
 ```
 
+# Askfile & Configuring the Transpiler
+
+You can configure and change default settings for the transpiler by create a file called *Askfile* in your project's root directory. It's a JSON file that contains sections that contain properties.
+
+### Example of an Askfile
+```json
+{
+  "[section name]": {
+    "[property here]": "[value]",
+    ...
+  },
+  ...
+}
+```
+
+## Available configurations
+**More coming soon**
+
+### Database
+
+- Section name in the *Askfile*: `db`.
+
+**Path**
+
+- Property name in the *Askfile*: `path`.
+
+You can change the location and file name of the automatically generated sqlite database file. The default location is the project root with the file name: *db.db*. 
+
+**Example**
+```json
+{
+  "db": {
+    "path": "my_folder/database.db"
+  }
+}
+```
+
 # Help & Feedback
 I am happy to help if you have any problems or questions. Please also message me if you find any bugs/problems in Ask and/or this documentation.
 

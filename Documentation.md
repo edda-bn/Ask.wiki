@@ -1,23 +1,29 @@
 <img src="https://ask.edvard.dev/banner.png" alt="Ask" height="5vh">
 
-Ask
-A backend programming language. Ask makes it incredibly easy to create REST apis. Ask directly transpiles to Flask so no new deployment procedures. Ask focuses on clear readable code and reduces a lot of boilerplate code when working with ex. databases.
+# Ask
+A backend programming language. Ask makes it incredibly easy to create REST APIs. Ask directly transpiles to Flask so no new deployment procedures are needed. Ask focuses on clear readable code and reduces a lot of boilerplate code when working with e.g. databases and JWT authentication.
+
+## Feature Highlights
+- Built-in JWT (JSON web token) authentication.
+- Simple database management.
+- Syntax heavily inspired by Python.
+- Transpiles to plain Flask with no extra modules, libraries, etc. needed.
 
 # Getting Started
-Ask's syntax is basically the same as Python, so all valid Python code is valid Ask code. Ask is a translation layer for Flask, and reduces a lot of boilerplate code.
+Ask's syntax is basically the same as Python, so all valid Python code is valid Ask code. Ask is a translation layer for Flask, and reduces a lot of boilerplate code and abstracts away things like: database management, authentication, etc.
 
 ## Running Ask
 - Download the `aks.py` file. You can also download `ask-watcher.py` if you want to use live transpilation.
 - Write your code in a `.ask` file
-- Download `requirements.txt`, and install the requirements (`pip3 install -r requirements.txt`)
+- Download `requirements.txt`, and install the requirements (`pip install -r requirements.txt`)
 - Transpile your code to Flask (Python) with `python3 ask.py [your file].ask`
 - (Optional) If you want to use the watcher: `python3 ask-watcher.py [your file].ask`, the watcher by default uses a 5 second time out between checking your file, you can change this with an optional argument: `python3 flask-watcher.py [your file].ask [number of seconds, ex. 3]`
 
 # Routes
-Scripts is built up of *routes* or *endpoints* which act like methods that get executed on requests to said route. You define a new route like this:
+Ask apps are built up of *routes* or *endpoints* which act like methods that get executed on requests to said route. You define a new route like this:
 `@[method]('[path]'):`
 
-The *method* can be any HTTP method (ie. `get`, `post`, `delete`, `put`, etc..). The *path* can contain parameters.
+The *method* is an HTTP method (e.g. `get`, `post`, `delete`, `put`, etc..). The *path* can contain parameters.
 ### Example
 ```python
 @post('/v1/product/<product_id>'):
@@ -47,7 +53,9 @@ You can obtain the JSON body, form data, and query parameters/arguments of a req
 ```
 
 # Response
-You can return a response from a route with the `respond` keyword or `return` keyword. Best practice is to use `respond` when you are sending back data to the user, it's technically an alias for `return` but it makes the code more readable. You can also return a message with a specific status code with the `status()` method.
+Use the `respond()` function, or `respond` keyword (deprecated), to return data.
+Use the `status()` function to return a message and a status code e.g. 400, 404, etc..
+
 ### Example
 ```python
 @post('/v1/product/<product_id>):
@@ -55,7 +63,7 @@ You can return a response from a route with the `respond` keyword or `return` ke
         products[id]['name'] = _body['name']
         products[id]['price'] = _body['price']
         
-        respond products[id]
+        respond(products[id])
   
     status('Not found!', 404)
 ```
@@ -85,10 +93,10 @@ product = {
 ```
 
 # Useful Built-In Methods
-Ask has a few built-in methods that makes common tasks easier.
+Ask has a few built-in methods that make common tasks easier.
 
 ## quick_set()
-The quick_set() method can update all values with corresponding keys in a dictionary from ex. the body of a request.
+The quick_set() method can update all values with corresponding keys in a dictionary from e.g. the body of a request.
 
 ### Example (Python):
 In Python you would have to do this:
@@ -130,7 +138,7 @@ user = quickSet(user, body)
 ```
 
 ## Deep()
-Deep() is used for selecting a dictionary from a list of dictionaries by value in said dictionary. This can be useful when you need to pick out ex. a product by id from a list of products represented by dictionaries.
+Deep() is used for selecting a dictionary from a list of dictionaries by value in said dictionary. This can be useful when you need to pick out e.g. a product by id from a list of products represented by dictionaries.
 
 ### Example (Python)
 ```python
@@ -211,7 +219,7 @@ db_class User:
 Using a database is easy to set up and easy to work with. Ask reduces a lot of the Boilerplate code needed when doing the same thing in Flask.
 
 ## Setup
-You will need to set up database models for your "tables". A database model is declared with the `model` keyword followed by the name of the model.
+You will need to set up database models/tables. A database model is declared with the `db_class` or `db_model` (db_class is deprecated) keyword followed by the name of the model.
 
 The first part of the model is setting up what columns the model will use and what data type they are.
 
@@ -232,7 +240,7 @@ All types start with `_db.` and some of the data types also support max length r
 
 Here is an example of a *Product* model.
 ```python
-db_class Product:
+db_model Product:
     id = _db.col(_db.int, _db.pk)
     name = _db.col(_db.str(100), _db.unique)
     description = _db.col(_db.str(200))
@@ -279,7 +287,7 @@ When adding you simply pass in a new instance of one of your database classes to
     new_product = Product(name, description, price, qty)
     _db.add(new_product)
 
-    respond new_product.s()
+    respond(new_product.s())
 ```
 
 ## Selecting (all)
@@ -291,7 +299,7 @@ Querying all rows from a table. You do this with the `_db.all()` method.
 @get('/product'):
     all_products = Product._db.all()
     
-    respond {products: serialize(all_products)}
+    respond({products: serialize(all_products)})
 ```
 
 ## Selecting (specific)
@@ -303,7 +311,7 @@ You can also select specific rows from a table. You do this with the `_db.get([i
 @get('/product/<id>)'):
     product = Product._db.get(id)
     
-    respond product.s()
+    respond(product.s())
 ```
 
 ## Selecting and Filtering
@@ -314,11 +322,11 @@ You can select rows based on a set of requirements or filters.
 @get('/product/<id>'):
     products = Product._db.get_by(price=200)
     
-    respond {products: serialize(products)}
+    respond({products: serialize(products)})
 ```
 
 ## Saving
-When you've deleted or updated a row in your model you need to save/commit those changes. You do this with the `_db.save()` method.
+When you've updated a row in your model you need to save/commit those changes. You do this with the `_db.save()` method.
 You delete with the `_db.delete()` method
 
 ### Example (updating a product)
@@ -333,7 +341,7 @@ You delete with the `_db.delete()` method
  
     _db.save()
 
-    respond product.s()
+    respond(product.s())
 ```
 
 ### Example (deleting a product)
@@ -343,7 +351,7 @@ You delete with the `_db.delete()` method
     product = Product._db.get(id)
     _db.delete(product)
     
-    respond product.s()
+    respond(product.s())
 ```
 
 ## Checking if a row exists in a table
@@ -372,17 +380,14 @@ db_class User:
     new_user = User(_body['username'], _body['password'])
     _db.add(new_user)
 
-    respond new_user.s()
+    respond(new_user.s())
 ```
 
 # JWT/Login
 Ask has a built-in system for JWT (JSON web token) authentication.
 
 ## Setup
-No boilerplate setup code is needed for configuring a JWT login system. Yuo only need to tell Ask what secret key you are using.
-Put this somewhere at the top of your file:
-
-`_auth.secret_key = [YOUR SECRET KEY]`
+No boilerplate setup code is needed for configuring a JWT login system.
 
 ## Logging in
 You use the `login()` function on the built-in `_auth` object to generate a token.
@@ -412,14 +417,14 @@ You can protect any route and require a valid token when accessing that route wi
     respond 'This is only viewable with a token'
 ```
 
-This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise the route will. return either *Missing token!* or *Invalid token!* (400/401 responses).
+This route will return *This is only viewable with a token* if the user provides a valid token. Otherwise, the route will. return either *Missing token!* or *Invalid token!* (400/401 responses).
 
 # _auth properties
 You can use the following properties from the `_auth` object:
-- secret_key : The secret key used for encoding/decoding tokens.
+- secret_key: Specify the secret key used for encoding/decoding tokens.
 - login() : Method for generating a JWT.
 - decode() : Return the payload for the current token.
-- encode() : This is basically the same method as `login()` but with encode you provide the payload to be encoded, while `login()` takes a username and automatically converts it to a payload dictionary with an expiration value. Use `encode()` if you want to encode more data than just a username and an expiration. NOTE! When using `encode()` you have to create at least a key called **exp** that holds the current unix epoch seconds as it's value.
+- encode() : This is basically the same method as `login()` but with encode you provide the payload to be encoded, while `login()` takes a username and automatically converts it to a payload dictionary with an expiration value. Use `encode()` if you want to encode more data than just a username and an expiration. NOTE! When using `encode()` you have to create at least a key called **exp** that holds the current timestamp (unix epoch seconds) as it's value.
 - is_valid() : Returns True if the current token is still valid.
 - get_token() : Returns the token as a string.
 - user() : Returns the user/username/email of the current authenticated user's token, you can also access this via the decode method: `_auth.decode()['user']`.
